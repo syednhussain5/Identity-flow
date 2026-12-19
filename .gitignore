@@ -1,35 +1,20 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-env/
+.venv/
 venv/
+env/
 *.egg-info/
-dist/
-build/
-
-# IDE
+.pytest_cache/
+.ruff_cache/
 .vscode/
 .idea/
-*.swp
-*.swo
-
-# Logs and databases
-*.log
-events.log
-logs/
-
-# Environment variables
-.env
-.env.local
-
-# OS
 .DS_Store
 Thumbs.db
+.env
 
-# Application specific
-uploads/
-models/*.pt
-*.db
+# runtime data (database, face crops, uploads, logs) - personal data, never commit
+data/
+
+# large model weights are downloaded by tools/download_models.py
+models/*.onnx
+*.zip

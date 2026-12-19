@@ -1,22 +1,17 @@
-# ── Core ──────────────────────────────────────────────────────────────────────
-opencv-python>=4.8.0
-numpy>=1.24.0
+# Core
+numpy>=1.24
+opencv-python>=4.8
+scipy>=1.10
+pyyaml>=6.0
 
-# ── Face detection ────────────────────────────────────────────────────────────
-ultralytics>=8.0.0          # YOLOv8
+# Models
+ultralytics>=8.1          # YOLOv8-face detector (PyTorch). For GPU install the CUDA build of torch first.
+onnxruntime>=1.17         # ArcFace + gender/age. GPU: replace with onnxruntime-gpu
 
-# ── Face recognition / embeddings ─────────────────────────────────────────────
-insightface>=0.7.3
-onnxruntime>=1.16.0         # CPU inference
-# onnxruntime-gpu>=1.16.0   # Uncomment if you have an NVIDIA GPU + CUDA
+# Storage + dashboard
+sqlalchemy>=2.0
+flask>=3.0
+matplotlib>=3.7           # calibration plots
 
-# ── Database (PostgreSQL) ─────────────────────────────────────────────────────
-psycopg2-binary>=2.9.9      # Windows pre-compiled binary (no build tools needed)
-
-# ── Dashboard ─────────────────────────────────────────────────────────────────
-flask>=3.0.0
-flask-cors>=4.0.0
-
-# ── Utilities ─────────────────────────────────────────────────────────────────
-scipy>=1.11.0
-Pillow>=10.0.0
+# Optional
+# psycopg2-binary>=2.9    # only if you use PostgreSQL (IDENTITYFLOW_DB_URL=postgresql+psycopg2://...)

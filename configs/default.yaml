@@ -1,0 +1,66 @@
+# IdentityFlow configuration.
+# Secrets (DB passwords) never go here - set IDENTITYFLOW_DB_URL in the environment instead.
+# Recognition thresholds are overridden by configs/calibration.json when it exists
+# (generate it with tools/calibrate_threshold.py on your own footage).
+
+detection:
+  model: models/yolov8n-face.pt
+  conf_high: 0.50        # confident detections: start and extend tracks
+  conf_low: 0.20         # weak detections: only keep existing tracks alive (ByteTrack)
+  input_size: 640
+  frame_skip: 1          # 2-3 on CPU; Kalman prediction fills skipped frames
+  device: auto           # auto | cpu | cuda:0
+  half: true             # FP16 on GPU
+
+quality:
+  min_face_px: 40
+  min_blur_var: 40.0
+  max_yaw: 0.45
+  max_pitch: 0.35
+  min_score: 0.45
+
+recognition:
+  model: models/w600k_r50.onnx   # models/w600k_mbf.onnx for fast CPU inference
+  match_threshold: 0.41   # calibrated values; configs/calibration.json overrides these
+  new_threshold: 0.33
+  min_samples: 3
+  max_samples: 8
+  embed_interval: 3
+  max_exemplars: 10
+  exemplar_diversity: 0.85
+  reverify_every: 4
+  batch_size: 16
+
+attributes:
+  enabled: true
+  model: models/genderage.onnx
+
+tracking:
+  max_age_s: 1.5
+  min_hits: 3
+  iou_high: 0.30
+  iou_low: 0.50
+  new_track_conf: 0.60
+
+events:
+  reentry_cooldown_s: 5.0
+  save_crops: true
+  crops_dir: data/crops
+
+storage:
+  url: sqlite:///data/identityflow.db   # or postgresql+psycopg2://user:pass@host:5432/identityflow
+  retention_days: 30
+
+video:
+  realtime: false        # true for live cameras (always on for rtsp:// sources)
+  low_light_enhance: auto
+  max_display_width: 1280
+
+dashboard:
+  host: 127.0.0.1
+  port: 5000
+  upload_dir: data/uploads
+  jpeg_quality: 75
+
+calibration_file: configs/calibration.json
+log_level: INFO

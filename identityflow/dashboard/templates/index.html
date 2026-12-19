@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IdentityFlow</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>IdentityFlow</h1>
+  <span id="status" class="pill">idle</span>
+  <span id="fps" class="muted"></span>
+</header>
+
+<main>
+  <section class="row">
+    <div class="panel video">
+      <img id="feed" src="/video_feed" alt="live feed">
+      <div class="controls">
+        <form id="upload">
+          <input type="file" name="video" accept="video/*" required>
+          <button>Process video</button>
+        </form>
+        <form id="stream">
+          <input type="text" name="url" placeholder="rtsp://... or 0 for webcam">
+          <button>Open stream</button>
+        </form>
+        <button id="stop" class="secondary">Stop</button>
+      </div>
+      <div id="progress" class="muted"></div>
+      <div id="error" class="error"></div>
+    </div>
+
+    <div class="panel side">
+      <div class="cards">
+        <div class="card"><div class="label">Unique visitors</div><div class="value" id="c-unique">0</div></div>
+        <div class="card"><div class="label">Today</div><div class="value" id="c-today">0</div></div>
+        <div class="card"><div class="label">In frame</div><div class="value" id="c-inframe">0</div></div>
+        <div class="card"><div class="label">Returning</div><div class="value" id="c-return">0</div></div>
+        <div class="card"><div class="label">Entries / exits</div><div class="value" id="c-entries">0 / 0</div></div>
+        <div class="card"><div class="label">Avg dwell</div><div class="value" id="c-dwell">–</div></div>
+        <div class="card"><div class="label">Faces tracked (run)</div><div class="value" id="c-tracks">0</div></div>
+        <div class="card" title="Faces that never showed a usable (sharp, frontal, large enough) view"><div class="label">Unidentifiable (run)</div><div class="value" id="c-unres">0</div></div>
+      </div>
+
+      <h3>Demographics <span class="muted small">(estimated)</span></h3>
+      <div id="gender" class="bars"></div>
+      <div id="ages" class="bars"></div>
+
+      <h3>Latency per frame</h3>
+      <table id="stages" class="compact"></table>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="panel grow">
+      <h3>Recent events <a class="small" href="/api/export/events.csv">export CSV</a></h3>
+      <table id="events">
+        <thead><tr><th></th><th>Time</th><th>Visitor</th><th>Event</th><th>Dwell</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="panel grow">
+      <h3>Visitors</h3>
+      <div id="identities" class="grid"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmtTime = (s) => s ? s.replace("T", " ").slice(11, 19) : "";
+
+function bars(el, data) {
+  const total = Object.values(data).reduce((a, b) => a + b, 0) || 1;
+  el.innerHTML = Object.entries(data).map(([k, v]) =>
+    `<div class="bar"><span>${k}</span><div><i style="width:${(100 * v / total).toFixed(0)}%"></i></div><b>${v}</b></div>`
+  ).join("");
+}
+
+async function refreshStats() {
+  try {
+    const s = await (await fetch("/api/stats")).json();
+    const live = s.live;
+    $("status").textContent = live.status;
+    $("status").className = "pill " + live.status;
+    $("fps").textContent = live.status === "running" ? `${live.fps} fps` : "";
+    $("c-unique").textContent = s.unique_visitors_total;
+    $("c-today").textContent = s.unique_visitors_today;
+    $("c-inframe").textContent = live.in_frame;
+    $("c-return").textContent = s.returning_visitors;
+    $("c-entries").textContent = `${s.entries_today} / ${s.exits_today}`;
+    $("c-tracks").textContent = live.run.tracks ?? 0;
+    $("c-unres").textContent = live.run.unresolved_tracks ?? 0;
+    $("c-dwell").textContent = s.avg_dwell_s == null ? "–" : `${s.avg_dwell_s}s`;
+    bars($("gender"), {Male: s.gender.M, Female: s.gender.F});
+    bars($("ages"), s.age_buckets);
+    const prog = live.frames_total ? ` (${(100 * live.frame / live.frames_total).toFixed(0)}%)` : "";
+    $("progress").textContent = live.source ? `${live.source} · frame ${live.frame}${prog}` +
+        (live.enhance ? " · low-light enhancement on" : "") : "";
+    $("error").textContent = s.error || "";
+    $("stages").innerHTML = Object.entries(live.stages_ms)
+      .map(([k, v]) => `<tr><td>${k}</td><td>${v.toFixed(1)} ms</td></tr>`).join("");
+  } catch (e) { /* server restarting */ }
+}
+
+async function refreshLists() {
+  const ev = await (await fetch("/api/events?limit=25")).json();
+  $("events").querySelector("tbody").innerHTML = ev.map(e => `
+    <tr>
+      <td>${e.image_url ? `<img src="${e.image_url}">` : ""}</td>
+      <td>${fmtTime(e.ts)}</td>
+      <td class="mono">${e.identity_id}</td>
+      <td><span class="tag ${e.event_type}">${e.event_type}</span></td>
+      <td>${e.dwell_s != null ? e.dwell_s.toFixed(1) + "s" : ""}</td>
+    </tr>`).join("");
+  const ids = await (await fetch("/api/identities?limit=48")).json();
+  $("identities").innerHTML = ids.map(i => `
+    <div class="face">
+      ${i.thumbnail_url ? `<img src="${i.thumbnail_url}">` : `<div class="noimg"></div>`}
+      <div class="mono small">${i.id.slice(-6)}</div>
+      <div class="small muted">${i.visits} visit${i.visits === 1 ? "" : "s"}${i.gender ? " · " + i.gender + (i.age ?? "") : ""}</div>
+    </div>`).join("");
+}
+
+$("upload").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("progress").textContent = "uploading…";
+  const r = await fetch("/api/source", {method: "POST", body: new FormData(e.target)});
+  if (!r.ok) $("error").textContent = (await r.json()).error;
+});
+$("stream").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = new FormData(e.target).get("url");
+  const r = await fetch("/api/source", {method: "POST", headers: {"Content-Type": "application/json"},
+                                        body: JSON.stringify({url})});
+  if (!r.ok) $("error").textContent = (await r.json()).error;
+});
+$("stop").addEventListener("click", () => fetch("/api/stop", {method: "POST"}));
+
+refreshStats(); refreshLists();
+setInterval(refreshStats, 1500);
+setInterval(refreshLists, 4000);
+</script>
+</body>
+</html>

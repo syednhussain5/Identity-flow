@@ -1,0 +1,46 @@
+:root {
+  --bg: #f6f7f9; --panel: #fff; --border: #e3e6ea; --text: #1d2329; --muted: #6b7580;
+  --accent: #2f6fde; --ok: #2e9e4f; --warn: #d9822b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+header h1 { font-size: 18px; margin: 0; }
+main { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+.panel.video { flex: 3 1 640px; }
+.panel.side { flex: 1 1 300px; }
+.panel.grow { flex: 1 1 420px; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 8px; }
+h3:first-child { margin-top: 0; }
+#feed { width: 100%; background: #111; border-radius: 4px; min-height: 240px; display: block; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.controls form { display: flex; gap: 6px; }
+input[type=text] { padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; width: 220px; }
+button { padding: 6px 12px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+button.secondary { background: #e9ecef; color: var(--text); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+.card .label { color: var(--muted); font-size: 12px; }
+.card .value { font-size: 22px; font-weight: 600; }
+.pill { padding: 2px 8px; border-radius: 10px; background: #e9ecef; font-size: 12px; }
+.pill.running { background: #dff3e5; color: var(--ok); }
+.muted { color: var(--muted); } .small { font-size: 12px; } .mono { font-family: ui-monospace, Consolas, monospace; }
+.error { color: #c0392b; margin-top: 6px; }
+#progress { margin-top: 6px; }
+.bars .bar { display: grid; grid-template-columns: 56px 1fr 32px; gap: 6px; align-items: center; margin: 3px 0; font-size: 12px; }
+.bars .bar div { background: #eef0f3; height: 8px; border-radius: 4px; overflow: hidden; }
+.bars .bar i { display: block; height: 100%; background: var(--accent); }
+.bars .bar b { text-align: right; font-weight: 500; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+table.compact td { padding: 3px 6px; font-size: 12px; }
+#events img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; }
+.tag { padding: 1px 6px; border-radius: 3px; font-size: 12px; }
+.tag.entry { background: #dff3e5; color: var(--ok); }
+.tag.exit { background: #fbeadb; color: var(--warn); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.face { text-align: center; }
+.face img, .face .noimg { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; background: #eef0f3; display: block; margin: 0 auto 4px; }

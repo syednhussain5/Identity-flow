@@ -1,0 +1,41 @@
+{
+  "sources": [
+    "sample.mp4",
+    "sample2.mp4"
+  ],
+  "tracks_with_samples": 11,
+  "cooccurring_track_pairs": 16,
+  "single_sample": {
+    "eer": 0.0028,
+    "eer_threshold": 0.359,
+    "auc": 0.9999,
+    "d_prime": 5.68,
+    "genuine_mean": 0.754,
+    "impostor_mean": 0.111,
+    "n_genuine": 23297,
+    "n_impostor": 68965
+  },
+  "template": {
+    "eer": 0.0,
+    "eer_threshold": 0.383,
+    "auc": 1.0,
+    "d_prime": 5.34,
+    "genuine_mean": 0.722,
+    "impostor_mean": 0.154,
+    "n_genuine": 10,
+    "n_impostor": 18
+  },
+  "recommended": {
+    "match_threshold": 0.41,
+    "new_threshold": 0.328,
+    "basis": "empirical impostor quantile @FAR=0.0001 over 68965 pairs",
+    "impostor_q": 0.39,
+    "genuine_low_q": 0.428,
+    "far_at_match": 0.0,
+    "frr_at_match_template": 0.0
+  },
+  "previous": {
+    "match_threshold": 0.432,
+    "new_threshold": 0.373
+  }
+}

@@ -1,0 +1,10 @@
+# CPU-friendly preset: MobileFaceNet recogniser (~17x faster than ResNet-50 on CPU)
+# and detection every 2nd frame. Thresholds are model-specific, so this preset
+# points at its own calibration file.
+detection:
+  model: models/yolov8n-face.pt
+  frame_skip: 2
+  device: cpu
+recognition:
+  model: models/w600k_mbf.onnx
+calibration_file: configs/calibration_mbf.json
